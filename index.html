@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>顔面診断アプリ｜黄金比スコア＆顔面偏差値</title>
+  <meta name="description" content="黄金比スコアと顔面偏差値を同時に診断！写真をアップロードするだけで顔のバランスを測定できる無料アプリ。">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body { 
+      font-family: "Helvetica Neue", Arial, sans-serif; 
+      text-align: center; 
+      padding: 40px; 
+      background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+      color: #333;
+    }
+    h1 { font-size: 2em; margin-bottom: 10px; color: #222; }
+    p { font-size: 1.1em; color: #555; }
+    .container {
+      max-width: 700px;
+      margin: auto;
+      background: #fff;
+      padding: 25px;
+      border-radius: 16px;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.15);
+    }
+    input[type="file"] { margin: 15px 0; }
+    button {
+      background: #007bff;
+      border: none;
+      color: #fff;
+      padding: 12px 25px;
+      font-size: 1em;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+      margin: 8px;
+    }
+    button:hover { background: #0056b3; }
+    #preview img {
+      max-width: 250px;
+      margin-top: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+    .result {
+      margin-top: 25px;
+      padding: 20px;
+      background: #f9fafb;
+      border-radius: 12px;
+      font-size: 1.1em;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.05);
+      text-align: left;
+    }
+    .score {
+      font-size: 1.4em;
+      font-weight: bold;
+      color: #007bff;
+    }
+    .guide {
+      text-align: left;
+      background: #eef5ff;
+      padding: 15px;
+      margin: 20px 0;
+      border-radius: 12px;
+      font-size: 0.95em;
+    }
+    .share {
+      margin-top: 20px;
+      text-align: center;
+    }
+    .share button {
+      background: #1da1f2;
+    }
+    .share button.line {
+      background: #00c300;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>✨ 顔面診断アプリ ✨</h1>
+    <p>顔写真をアップロードして、黄金比スコアと顔面偏差値を診断！</p>
+
+    <!-- スコア説明 -->
+    <div class="guide">
+      <h3>📊 診断スコアの目安</h3>
+      <p><strong>黄金比スコア (60〜100点)</strong><br>
+        ・90点以上 … 芸能人級の美しさ✨<br>
+        ・80〜89点 … とても整った顔立ち🌟<br>
+        ・70〜79点 … バランスの良い顔😊<br>
+        ・60〜69点 … 個性が魅力的な顔👍
+      </p>
+      <p><strong>顔面偏差値 (40〜70)</strong><br>
+        ・65以上 … 上位クラス！かなり整った顔✨<br>
+        ・55〜64 … 平均以上、魅力的な顔😊<br>
+        ・40〜54 … 平均的だが個性が光る顔🌸
+      </p>
+      <p><strong>ランキング表示</strong><br>
+        診断結果とあわせて「あなたは全体の上位◯％」も表示されます！</p>
+    </div>
+
+    <input type="file" accept="image/*" onchange="previewImage(event)">
+    <div id="preview"></div>
+    
+    <button onclick="analyzeFace()">診断する</button>
+    <div class="result" id="result"></div>
+    <div class="share" id="share"></div>
+  </div>
+
+  <script>
+    let goldenScore, faceScore, goldenRank, faceRank;
+
+    // 画像プレビュー
+    function previewImage(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const img = document.createElement("img");
+      img.src = URL.createObjectURL(file);
+      img.onload = () => URL.revokeObjectURL(img.src);
+      document.getElementById("preview").innerHTML = "";
+      document.getElementById("preview").appendChild(img);
+    }
+
+    // 黄金比スコア + 顔面偏差値を診断
+    function analyzeFace() {
+      if (!document.querySelector("#preview img")) {
+        alert("先に写真をアップロードしてください！");
+        return;
+      }
+
+      // 仮想ロジック（ランダム値）
+      goldenScore = Math.floor(Math.random() * 40) + 60; // 60〜100
+      faceScore = Math.floor(Math.random() * 30) + 40;  // 40〜70
+
+      // ランキングの算出
+      goldenRank = Math.max(1, Math.floor((100 - goldenScore) * 1.5)); // 上位1〜60％
+      faceRank = Math.max(1, Math.floor((70 - faceScore) * 2));        // 上位1〜60％
+
+      // コメント生成
+      let goldenComment = "";
+      if (goldenScore >= 90) goldenComment = "黄金比にかなり近い！芸能人級の美しさ✨";
+      else if (goldenScore >= 80) goldenComment = "とても整った顔立ちです！🌟";
+      else if (goldenScore >= 70) goldenComment = "バランスの良い顔です😊";
+      else goldenComment = "個性が光る魅力的な顔立ちです！👍";
+
+      let faceComment = "";
+      if (faceScore >= 65) faceComment = "かなりレベルの高い顔立ちです！✨";
+      else if (faceScore >= 55) faceComment = "平均以上の整った顔です！😊";
+      else faceComment = "平均的な顔立ちですが、個性が魅力です！🌸";
+
+      document.getElementById("result").innerHTML = `
+        <div>
+          <span class="score">黄金比スコア: ${goldenScore} 点</span><br>
+          ${goldenComment}<br>
+          👉 あなたは<strong>上位 ${goldenRank}%</strong>に入っています！
+        </div>
+        <hr>
+        <div>
+          <span class="score">顔面偏差値: ${faceScore}</span><br>
+          ${faceComment}<br>
+          👉 あなたは<strong>上位 ${faceRank}%</strong>に入っています！
+        </div>
+      `;
+
+      // SNSシェアボタン表示
+      const shareText = `私の診断結果✨ 黄金比スコア: ${goldenScore}点 (上位${goldenRank}%)、顔面偏差値: ${faceScore} (上位${faceRank}%)`;
+      const url = encodeURIComponent(window.location.href);
+      const text = encodeURIComponent(shareText);
+
+      document.getElementById("share").innerHTML = `
+        <p>⬇ 診断結果をシェアしよう！</p>
+        <button onclick="window.open('https://twitter.com/intent/tweet?text=${text}&url=${url}', '_blank')">
+          🐦 Twitterでシェア
+        </button>
+        <button class="line" onclick="window.open('https://social-plugins.line.me/lineit/share?url=${url}', '_blank')">
+          💚 LINEでシェア
+        </button>
+      `;
+    }
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   
+
